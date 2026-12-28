@@ -698,7 +698,7 @@ export class FloorPlanEditor extends EditorPane implements ICadEditorPane {
 	}
 
 	/**
-	 * Asks the backend (saengine.gis.plot) for the plot, its buildable envelope and the members
+	 * Asks the backend (saengine.geo.plot) for the plot, its buildable envelope and the members
 	 * outside them; the plan draws them and lists the warnings. Saved files also report the
 	 * warnings as the floor plan's checks (its part status).
 	 */

@@ -1299,7 +1299,7 @@ export class ArchitectureEditor extends EditorPane {
 				const slope = roof.slope ?? 0;
 				appendPropertyRow(panel, localize('arch.planArea', "Plan area"), localize('arch.roomArea', "{0} m²", plan.toFixed(2)));
 				if (type && !roof.edgeSlopes) {
-					// Per m² of plan: the covering's weight along the slope over the cosine (saengine.fem.architecture_loads).
+					// Per m² of plan: the covering's weight along the slope over the cosine (saengine.structural.architecture_loads).
 					const effSlope = slope || (roof.drainageSlope ?? 0);
 					appendPropertyRow(panel, localize('arch.covering', "Covering"), localize('arch.coveringValue', "{0} kN/m² of plan", (roofWeight(type) / Math.cos(effSlope * Math.PI / 180)).toFixed(2)));
 				}
@@ -1540,7 +1540,7 @@ export class ArchitectureEditor extends EditorPane {
 		}
 		appendPropertyHeading(panel, localize('arch.finishTypes', "Finish types"));
 		for (const type of arch.finishTypes) {
-			// The floor finish's weight replaces the floor's flat finish in its rooms (saengine.fem.architecture_loads).
+			// The floor finish's weight replaces the floor's flat finish in its rooms (saengine.structural.architecture_loads).
 			const weight = type.thickness / 1000 * type.unitWeight;
 			appendPropertyRow(panel, type.id, type.sunkFilling
 				? localize('arch.finishSunkRow', "{0}: {1} mm, {2} kN/m² (+{3} kN/m² sunk filling in wet rooms)", type.name, type.thickness, weight.toFixed(2), (type.sunkFilling / 1000 * (type.sunkUnitWeight ?? 16)).toFixed(2))

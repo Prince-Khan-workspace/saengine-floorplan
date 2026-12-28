@@ -11,10 +11,10 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
+from saengine.bim.ifc import export_ifc
 from saengine.fem.derive import derive_fem
 from saengine.library import ObjectLibrary, default_material_library
 from saengine.library.bim import AreaElement, MemberElement, generate_from_structure, source_stamp
-from saengine.library.ifc import export_ifc
 from saengine.library.settings import default_project_settings
 from saengine.library.structure import StructuralModel, default_structural_model
 
@@ -173,7 +173,7 @@ def test_analysis_model_of_a_structure(tmp_path: Path) -> None:
         line = 0.0
         for load in pattern["element_loads"]:
             a, b = (coords[n] for n in elements[load["element_id"]]["nodes"])
-            from saengine.fem.derive import local_axes
+            from saengine.structural.model_basics import local_axes
 
             x, y, z = local_axes(a, b)
             line += ((load["wx"] * x + load["wy"] * y + load["wz"] * z) * np.linalg.norm(b - a))[2]

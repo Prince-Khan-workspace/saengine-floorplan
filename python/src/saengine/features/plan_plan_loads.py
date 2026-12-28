@@ -106,7 +106,7 @@ def live_pattern(ctx: FeatureContext, values: dict) -> dict:
     and span moments of each (three-moment equation, knife-edge supports) and the governing
     arrangement of every span and support."""
     from saengine.fem import load_checks as lc
-    from saengine.fem.pattern_live import patterns_required
+    from saengine.structural.pattern_live import patterns_required
 
     ids = [s.strip() for s in values["spanIds"].split(",") if s.strip()]
     if ids:
@@ -989,7 +989,7 @@ def snow_drift(ctx: FeatureContext, values: dict) -> dict:
 
     from saengine.codes import context as code_context
     from saengine.fem import load_checks as lc
-    from saengine.fem import snow_load
+    from saengine.structural import snow_load
 
     pack = code_context.current()
     if not pack.has("snow"):
@@ -1292,8 +1292,8 @@ def load_envelope_view(ctx: FeatureContext, values: dict) -> dict:
     whether the sign reverses. From the analysis results of a member (per station, over the
     project's combinations), or from entered forces per load case combined by the code pack's
     strength combinations."""
-    from saengine.fem import combinations as fem_combos
     from saengine.fem import load_checks as lc
+    from saengine.structural import combinations as fem_combos
 
     member = values["memberId"].strip()
     notes = []

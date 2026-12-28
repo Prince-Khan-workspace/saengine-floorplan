@@ -1538,8 +1538,8 @@ def export_ifc(ctx: FeatureContext, values: dict) -> dict:
         raise FeatureInputError(
             "The project needs BIM, object-library and material-library data before IFC export."
         )
+    from saengine.bim.ifc import export_ifc as write_ifc
     from saengine.library.bim import BuildingModel
-    from saengine.library.ifc import export_ifc as write_ifc
     from saengine.library.materials import MaterialLibrary
     from saengine.library.objects import ObjectLibrary
 

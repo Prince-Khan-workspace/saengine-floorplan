@@ -32,7 +32,7 @@ import { familyOf, masterOf } from './floorPlanTypical.js';
 
 /*
  * Line and point loads on members (`05 Floor Plan/loads.json`, read by the analysis model through
- * `saengine.library.line_loads` and `saengine.fem.member_loads`): brick walls on beams entered as
+ * `saengine.library.line_loads` and `saengine.structural.member_loads`): brick walls on beams entered as
  * a wall type × height (kN/m = the wall's weight per m² × height, less openings) or as kN/m, and
  * point loads on a beam or at a column's joint. The file sits beside the floor plan and is kept
  * apart from it: the floor plan is the geometry, these are loads.
@@ -41,7 +41,7 @@ import { familyOf, masterOf } from './floorPlanTypical.js';
  * every story of the family (as members follow the typical floor), unless it is for "this story
  * only". Family-wide loads are stored on the master story's member, so a family has each once.
  *
- * The architecture's walls and rooms load the model too (`saengine.fem.architecture_loads`), derived
+ * The architecture's walls and rooms load the model too (`saengine.structural.architecture_loads`), derived
  * from `architecture.json` when the analysis model is derived, never copied here: the list shows
  * them read-only "from the architecture", as the last derivation kept them
  * (`08 FEM/model.derivation.json`), with a link to the wall.
@@ -791,7 +791,7 @@ export function loadsDrawing(loads: IMemberLoads, layout: unknown, story: string
 // ───────────────────────────── the file ─────────────────────────────
 
 /** `05 Floor Plan/loads.json` beside the floor plan `planFile`. */
-/** A wall piece the last derivation applied (`saengine.fem.architecture_loads`, its `wall_rows`). */
+/** A wall piece the last derivation applied (`saengine.structural.architecture_loads`, its `wall_rows`). */
 export interface IArchitectureWallRow {
 	readonly wall: string;
 	readonly story: string;
@@ -832,7 +832,7 @@ export interface IArchitectureLoads {
 	readonly stale: boolean;
 }
 
-/** The derivation file beside the analysis model (`saengine.report.build.DERIVATION_FILE`). */
+/** The derivation file beside the analysis model (`saengine.structural.derivation.DERIVATION_FILE`). */
 export const DERIVATION_FILE = 'model.derivation.json';
 
 /** The architecture's loads in a kept derivation's text, or undefined when it has none. */
