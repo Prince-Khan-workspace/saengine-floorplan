@@ -3,7 +3,7 @@
  *  Licensed under the AGPL-3.0-only license. See LICENSE in the repository root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import './media/modelEditors.css';
+import '../../saengineProject/browser/media/modelEditors.css';
 import { $, append, clearNode } from '../../../../base/browser/dom.js';
 import { Action } from '../../../../base/common/actions.js';
 import { Codicon } from '../../../../base/common/codicons.js';

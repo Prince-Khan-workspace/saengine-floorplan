@@ -5,7 +5,7 @@
 
 import './media/structureModeler.css';
 import '../../saengineLibrary/browser/media/libraryEditor.css';
-import '../../saengineLibrary/browser/media/modelEditors.css';
+import '../../saengineProject/browser/media/modelEditors.css';
 import type { ModelerEntity, ModelerHit, ModelerTheme, ModelerView, ModelPoint, StructureModeler } from '@saengine/fem-viewer';
 import { $, addDisposableListener, append, clearNode, Dimension, EventType, isKeyboardEvent } from '../../../../base/browser/dom.js';
 import { Button } from '../../../../base/browser/ui/button/button.js';
