@@ -15,6 +15,7 @@ from saengine.features import (
     checkbox,
     feature,
     number,
+    part_files,
     result,
     select,
     table,
@@ -84,10 +85,9 @@ def _save_mep(ctx: FeatureContext, mep: MepModel) -> str:
     path = ctx.path("07 MEP/mep.json")
     if path is None:
         raise FeatureInputError("Open a project folder to save coordination data.")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(mep.model_dump(mode="json", by_alias=True), indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    data = mep.model_dump(mode="json", by_alias=True)
+    part_files.write(
+        ctx.root, {"07 MEP/mep.json": json.dumps(data, indent=2, ensure_ascii=False) + "\n"}
     )
     return path.relative_to(ctx.root).as_posix()
 

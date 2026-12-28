@@ -20,6 +20,7 @@ import { localize } from '../../../../nls.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
+import { isNewerSchema, newerFormatMessage } from '../../../../platform/saengine/common/projectStore.js';
 import { defaultCheckboxStyles, defaultInputBoxStyles, defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { ACTIONS_RUN_COMMAND, IActionStep, ISaengineActionsService } from '../../../services/saengineProject/common/saengineActions.js';
@@ -173,6 +174,9 @@ export function parseLoads(text: string | undefined): { readonly loads: IMemberL
 	}
 	if (!isObject(data)) {
 		return { loads: emptyLoads(), problem: localize('loads.notObject', "{0} is not a loads file.", LOADS_FILE) };
+	}
+	if (isNewerSchema(data.schema)) {
+		return { loads: emptyLoads(), problem: newerFormatMessage(LOADS_FILE) };
 	}
 	if ((data.wallTypes !== undefined && !Array.isArray(data.wallTypes)) || (data.loads !== undefined && !Array.isArray(data.loads))) {
 		return { loads: emptyLoads(), problem: localize('loads.notLists', "{0}: \"wallTypes\" and \"loads\" must be lists.", LOADS_FILE) };
