@@ -337,8 +337,8 @@ def export_dwg(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, Any]:
 )
 def export_ifc(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, Any]:
     """Export the architecture model into a standard IFC4 STEP file via the IFC engine."""
+    from saengine.bim.ifc import export_ifc as run_ifc_export
     from saengine.library.bim import BuildingModel, Story
-    from saengine.library.ifc import export_ifc as run_ifc_export
     from saengine.library.objects import ObjectLibrary
 
     arch = require_arch(ctx)
