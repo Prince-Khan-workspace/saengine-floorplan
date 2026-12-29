@@ -2,9 +2,7 @@
 
 The engineer lays out the building here: grids, storeys, columns, beams, walls and slabs on each storey, and the line and point loads on them. Each storey can also carry 2D CAD drafting, annotation and an underlay from the architect. The architecture layer, with walls, doors, windows, rooms and roofs, is edited on the same grid.
 
-> **Status: template, no code here yet.** The working app is still the single program in
-> [saengine](https://github.com/Prince-Khan-workspace/saengine) (alpha). It is being split into separate programs, and this repository is
-> where this one will live. It moves in stage 4 of the [plan](https://github.com/Prince-Khan-workspace/saengine/blob/f75a99410f8332e6855b68352e86024010f46715/docs/app-split-plan.md).
+> **Status: first export, 0.1.0.** This repository holds the code of SAEngine Floor Plan: its Python modules, its screens, its tests and its program definition; the history of its files comes from [saengine](https://github.com/Prince-Khan-workspace/saengine), at commit `78c2f2f9af95`. Exported files are edited there and arrive here with the next export; this repository's own files are described in [AGENTS.md](AGENTS.md).
 
 ## Tabs
 
