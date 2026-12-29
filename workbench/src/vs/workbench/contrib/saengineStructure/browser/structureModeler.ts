@@ -1117,7 +1117,7 @@ export class StructureModelerEditor extends EditorPane {
 			}
 		}
 		this.renderDetails();
-		this.panelMore.classList.toggle('hidden', source?.kind !== 'shape');
+		this.panelMore.classList.toggle('hidden', source?.kind !== 'shape' || !CommandsRegistry.getCommand('saengine.packages.show'));
 		this.panelPresets.classList.toggle('hidden', source?.kind !== 'shape' || !this.presets.length);
 		clearNode(this.panelForm);
 		if (!source) {

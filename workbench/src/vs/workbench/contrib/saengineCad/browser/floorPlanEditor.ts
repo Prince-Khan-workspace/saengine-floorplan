@@ -43,11 +43,11 @@ import { ISaengineCoEditingPresenceService } from '../../../services/saenginePro
 import { ISaengineModelSelectionService, ModelSelection } from '../../../services/saengineProject/common/modelSelection.js';
 import { newFloorPlan } from '../../../services/saengineProject/common/partSources.js';
 import { PROJECT_PARTS } from '../../../services/saengineProject/common/saengineProject.js';
-import { ACTIONS_RUN_COMMAND, IActionsOutcome, IActionStep, ISaengineActionsService } from '../../../services/saengineProject/common/saengineActions.js';
+import { ACTIONS_RUN_COMMAND, describeFailure, IActionsOutcome, IActionStep, ISaengineActionsService } from '../../../services/saengineProject/common/saengineActions.js';
 import { confirmDelete, needsBulkConfirmation } from '../../../services/saengineProject/common/confirmDelete.js';
 import { ISaenginePartStatusService } from '../../../services/saengineProject/common/partStatus.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
-import { IPlotCheckRequest, IPlotCheckResult, IPlotWarning, SOIL_PLOT_CHECK_COMMAND } from '../../saengineSoil/browser/soilDocument.js';
+import { IPlotCheckRequest, IPlotCheckResult, IPlotWarning, SOIL_PLOT_CHECK_COMMAND } from '../../saengineProject/common/siteCommands.js';
 import { IProjectDocuments, PropertyAction, propertySheet } from '../../saengineModel/browser/modelData.js';
 import { openOwner } from '../../saengineModel/browser/projectDocuments.js';
 import { propertyLink, renderPropertySheet } from '../../saengineModel/browser/propertySheetView.js';
@@ -610,9 +610,11 @@ export class FloorPlanEditor extends EditorPane implements ICadEditorPane {
 					}
 					this.notificationService.info(localize('drafting.migrated', "Drafting moved to 05 Floor Plan/drafting (one DXF per storey)."));
 					layout = parse(this.planModel);
+				} else {
+					this.notificationService.warn(localize('drafting.notMigrated', "The drafting in the floor plan could not be moved to DXF files: {0}", describeFailure([{ action: 'drafting.migrate', params: {} }], outcome)));
 				}
-			} catch {
-				// Ignore migration errors on open
+			} catch (error) {
+				this.notificationService.warn(localize('drafting.notMigrated', "The drafting in the floor plan could not be moved to DXF files: {0}", error instanceof Error ? error.message : String(error)));
 			}
 		}
 		const stories = storiesOf(layout);

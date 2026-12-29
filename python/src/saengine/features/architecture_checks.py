@@ -235,10 +235,12 @@ def fire_compartment(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, A
 def architecture_report(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, Any]:
     """Run architecture validation, room metrics, and opening checks into a Markdown report."""
     from saengine.library.architecture import check as check_arch
+    from saengine.library.floorplan import FloorPlan
 
     arch = require_arch(ctx)
-    floor_plan = ctx.raw("floorPlan")
-    problems = check_arch(arch, floor_plan=floor_plan if isinstance(floor_plan, dict) else None)
+    raw = ctx.raw("floorPlan")
+    floor_plan = FloorPlan.model_validate(raw) if isinstance(raw, dict) else None
+    problems = check_arch(arch, floor_plan=floor_plan)
     rooms = room_metrics(ctx, arch)
     wall_ids = {w.id for w in arch.walls}
     opening_rows = [

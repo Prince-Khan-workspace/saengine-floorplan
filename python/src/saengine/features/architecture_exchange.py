@@ -732,7 +732,7 @@ def export_sheets(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, Any]
     arch = require_arch(ctx)
     rooms = room_metrics(ctx, arch)
     story_ids = sorted(
-        {w.story for w in arch.walls} | {r.story for r in arch.rooms} | set(elevations(ctx))
+        {w.base for w in arch.walls} | {r.story for r in arch.rooms} | set(elevations(ctx))
     ) or ["L1"]
     requested = int(values["sheetCount"])
     sheets = []
@@ -742,7 +742,7 @@ def export_sheets(ctx: FeatureContext, values: dict[str, Any]) -> dict[str, Any]
             {
                 "sheet": f"A-{101 + idx}",
                 "story": story,
-                "walls": sum(1 for w in arch.walls if w.story == story),
+                "walls": sum(1 for w in arch.walls if w.base == story),
                 "rooms": sum(1 for r in rooms if r["story"] == story),
                 "areaM2": round(sum(r["netAreaM2"] for r in rooms if r["story"] == story), 2),
             }

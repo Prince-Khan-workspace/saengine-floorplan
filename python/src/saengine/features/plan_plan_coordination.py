@@ -32,6 +32,7 @@ from saengine.library.mep import (
     MepModel,
 )
 from saengine.library.mep import parse as parse_mep
+from saengine.project import ownership
 
 _PHASE_FILE = "05 Floor Plan/construction-phases.json"
 _HISTORY_FILE = "05 Floor Plan/exports/sync-history.json"
@@ -1441,7 +1442,9 @@ def bcf_export(ctx: FeatureContext, values: dict) -> dict:
         name += ".bcf"
     if name in (".bcf", ""):
         raise FeatureInputError("Enter a BCF output file name.")
-    output = _require_root(ctx) / "07 MEP" / "exports" / name
+    # SAEngine Floor Plan on its own writes to its own folder.
+    folder = "07 MEP" if ownership.owns("mep") else "05 Floor Plan"
+    output = _require_root(ctx) / folder / "exports" / name
     try:
         from saengine.mep.bcf import export_bcf
 

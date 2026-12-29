@@ -176,7 +176,7 @@ function parse(model: ITextModel | undefined): unknown {
 	}
 }
 
-/** The result of `saengine.architecture.importIfc` and `saengine.architecture.importDrawing`. */
+/** The result of `saengine.architecture.backend.importIfc` and `saengine.architecture.backend.importDrawing`. */
 interface IImportResult {
 	readonly architecture?: object;
 	readonly summary?: IImportSummary;
@@ -1703,7 +1703,7 @@ export class ArchitectureEditor extends EditorPane {
 		this.setNotice(localize('arch.importing', "Reading {0}...", source.path.split('/').pop() ?? ''));
 		let result: IImportResult | undefined;
 		try {
-			result = await this.commandService.executeCommand<IImportResult>('saengine.architecture.importIfc', { path: source.fsPath, architectureText: model.getValue(), floorPlanText: plan.getValue() });
+			result = await this.commandService.executeCommand<IImportResult>('saengine.architecture.backend.importIfc', { path: source.fsPath, architectureText: model.getValue(), floorPlanText: plan.getValue() });
 		} catch (error) {
 			result = { problems: [String(error)] };
 		} finally {
@@ -1806,7 +1806,7 @@ export class ArchitectureEditor extends EditorPane {
 		this.frame.showProgress();
 		let result: IImportResult | undefined;
 		try {
-			result = await this.commandService.executeCommand<IImportResult>('saengine.architecture.importDrawing', { path: source.fsPath, architectureText: model.getValue(), floorPlanText: plan.getValue(), options });
+			result = await this.commandService.executeCommand<IImportResult>('saengine.architecture.backend.importDrawing', { path: source.fsPath, architectureText: model.getValue(), floorPlanText: plan.getValue(), options });
 		} catch (error) {
 			result = { problems: [String(error)] };
 		} finally {
