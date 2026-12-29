@@ -1,0 +1,584 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) SAEngine contributors. All rights reserved.
+ *  Licensed under the AGPL-3.0-only license. See LICENSE in the repository root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.saengine-cad-editor {
+	position: relative;
+	overflow: hidden;
+}
+
+.saengine-cad-editor .cad-host {
+	position: absolute;
+	inset: 0;
+}
+
+.saengine-floor-plan .saengine-cad-editor .cad-host,
+.saengine-cad-editor.with-cad-bar .cad-host {
+	bottom: 26px;
+}
+
+/* Floor Plan CAD Status Bar */
+.saengine-cad-editor .floor-plan-status-bar {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 26px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--vscode-statusBar-background, #1e1e1e);
+	color: var(--vscode-statusBar-foreground, #cccccc);
+	border-top: 1px solid var(--vscode-statusBar-border, var(--vscode-editorWidget-border, #333333));
+	font-size: 11px;
+	font-family: var(--monaco-monospace-font, monospace);
+	user-select: none;
+	padding: 0 4px;
+	z-index: 5;
+	box-sizing: border-box;
+	gap: 6px;
+}
+
+.floor-plan-status-bar .cad-bar-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	height: 20px;
+	padding: 0 5px;
+	border: 1px solid transparent;
+	border-radius: 2px;
+	background: transparent;
+	color: var(--vscode-statusBarItem-foreground, var(--vscode-statusBar-foreground, inherit));
+	font-size: 11px;
+	font-family: inherit;
+	cursor: pointer;
+	line-height: 18px;
+	white-space: nowrap;
+	outline: none;
+}
+
+.floor-plan-status-bar .cad-bar-btn:hover {
+	background: var(--vscode-statusBarItem-hoverBackground, rgba(255, 255, 255, 0.1));
+}
+
+.floor-plan-status-bar .cad-bar-btn.active {
+	/* The toggle tokens (as the find widget's Aa / .* buttons): readable on light and dark themes. */
+	background: var(--vscode-inputOption-activeBackground);
+	color: var(--vscode-inputOption-activeForeground);
+	box-shadow: inset 0 0 0 1px var(--vscode-inputOption-activeBorder);
+	font-weight: 600;
+}
+
+.floor-plan-status-bar .cad-bar-group {
+	display: inline-flex;
+	align-items: center;
+}
+
+.floor-plan-status-bar .cad-bar-group .grouped-left {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+	padding-right: 3px;
+}
+
+.floor-plan-status-bar .cad-bar-group .grouped-right {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	padding-left: 2px;
+	padding-right: 2px;
+	border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.floor-plan-status-bar .cad-bar-group .grouped-right .codicon {
+	font-size: 10px;
+}
+
+.floor-plan-status-bar .cad-bar-left {
+	display: flex;
+	align-items: center;
+	min-width: 120px;
+	padding: 0 4px;
+	font-variant-numeric: tabular-nums;
+	color: var(--vscode-descriptionForeground, #999999);
+	font-size: 11px;
+	flex-shrink: 0;
+}
+
+.floor-plan-status-bar .cad-bar-drafting {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex-shrink: 0;
+}
+
+.floor-plan-status-bar .cad-bar-props {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
+.floor-plan-status-bar .cad-swatch {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+	border: 1px solid rgba(128, 128, 128, 0.5);
+	box-sizing: border-box;
+	flex-shrink: 0;
+}
+
+.floor-plan-status-bar .cad-layer-state {
+	display: inline-flex;
+	align-items: center;
+	font-size: 10px;
+}
+
+.floor-plan-status-bar .cad-prop-btn {
+	padding: 0 6px;
+	border: 1px solid var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.25));
+	background: var(--vscode-editorWidget-background, rgba(0, 0, 0, 0.2));
+}
+
+.floor-plan-status-bar .cad-prop-btn:hover {
+	border-color: var(--vscode-focusBorder, #007acc);
+}
+
+/* Narrow widths handling (Requirement 4) */
+.floor-plan-status-bar.collapse-props .cad-lt-btn,
+.floor-plan-status-bar.collapse-props .cad-lw-btn {
+	display: none;
+}
+
+.floor-plan-status-bar.collapse-props .cad-color-btn .cad-prop-label {
+	display: none;
+}
+
+.floor-plan-status-bar.short-labels .cad-bar-left {
+	min-width: 90px;
+}
+
+.floor-plan-status-bar.hide-cursor .cad-bar-left {
+	display: none;
+}
+
+.saengine-cad-editor .cad-message {
+	display: none;
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	right: 12px;
+	padding: 8px 12px;
+	color: var(--vscode-inputValidation-errorForeground, var(--vscode-foreground));
+	background: var(--vscode-inputValidation-errorBackground);
+	border: 1px solid var(--vscode-inputValidation-errorBorder);
+}
+
+.saengine-cad-editor .cad-message.visible {
+	display: block;
+}
+
+.saengine-cad-editor .cad-instance {
+	position: absolute;
+	inset: 0;
+}
+
+/* The floor plan in the shared editor frame (editorFrame.css): the drawing fills the main area. */
+.saengine-floor-plan,
+.monaco-workbench .saengine-editor-frame.saengine-floor-plan:focus {
+	outline: none;
+}
+
+.saengine-floor-plan .saengine-cad-editor {
+	flex: 1;
+	min-height: 0;
+}
+
+.saengine-floor-plan .floor-plan-select.story {
+	width: 200px;
+}
+
+.saengine-floor-plan .floor-plan-select.type {
+	width: 200px;
+}
+
+.saengine-floor-plan .floor-plan-select.fill {
+	width: 220px;
+}
+
+/* Inline controls of the active tool: the type picker, the typed move or angle. */
+.saengine-floor-plan .floor-plan-inline {
+	display: flex;
+	align-items: center;
+	gap: var(--sa-space-1, 4px);
+}
+
+.saengine-floor-plan .floor-plan-inline.hidden {
+	display: none;
+}
+
+.saengine-floor-plan .floor-plan-typed {
+	width: 170px;
+}
+
+/* Editable rows of the properties panel. */
+.saengine-floor-plan .sa-props-row.editable {
+	align-items: center;
+}
+
+.saengine-floor-plan .floor-plan-prop-control {
+	width: 190px;
+	max-width: 100%;
+}
+
+/*
+ * Theme. The canvas takes the editor background (cadHost.ts: cadBackground) and mlightcad draws
+ * ACI 7 linework black on light backgrounds and white on dark ones; the floor plan draws its
+ * layers in deeper shades on light canvases (floorPlanEditor.ts: LIGHT_CANVAS_COLORS).
+ */
+
+/* mlightcad's own controls (command line, quick toolbar) in the workbench colours. */
+.saengine-cad-editor .cad-instance,
+.saengine-cad-editor .cad-instance [data-ml-ui-theme] {
+	--ml-ui-text: var(--vscode-foreground) !important;
+	--ml-ui-text-muted: var(--vscode-descriptionForeground) !important;
+	--ml-ui-bg: var(--vscode-editorWidget-background) !important;
+	--ml-ui-border: var(--vscode-editorWidget-border, var(--vscode-widget-border)) !important;
+	--ml-ui-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent) !important;
+	--ml-ui-accent: var(--sa-accent) !important;
+	--ml-ui-accent-alt: var(--vscode-descriptionForeground) !important;
+	--ml-ui-danger: var(--vscode-errorForeground) !important;
+	color-scheme: inherit !important;
+}
+
+/* The tool's pickers keep their width when the toolbar is short of room (1366 px screens). */
+.saengine-floor-plan .floor-plan-select {
+	flex-shrink: 0;
+	min-width: 150px;
+}
+
+/* Editable rows: the label on one line, the field under it when the panel is narrow. */
+.saengine-floor-plan .sa-props-row.editable {
+	flex-wrap: wrap;
+	row-gap: 2px;
+}
+
+.saengine-floor-plan .sa-props-row.editable > .name {
+	flex: 1 0 auto;
+	max-width: 100%;
+}
+
+.saengine-floor-plan .sa-props-row.editable .floor-plan-prop-control {
+	flex: 1 1 150px;
+	width: auto;
+	max-width: 240px;
+	margin-left: auto;
+}
+
+/* mlightcad's own notification bell and font warnings: the floor plan reports its own problems. */
+.saengine-cad-editor .ml-ui-notification-center {
+	display: none !important;
+}
+
+/* AutoCAD-style docked command line: 3-line history strip + prompt bar at the bottom of the canvas. */
+.saengine-cad-editor .cad-instance .ml-cli-container {
+	position: absolute !important;
+	left: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	transform: none !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	background: var(--vscode-panel-background, var(--vscode-editorWidget-background, #1e1e1e));
+	border-top: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border, #333333));
+	font-family: var(--monaco-monospace-font, monospace);
+	z-index: 4;
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-wrapper {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-recent {
+	display: none !important;
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-msg-panel {
+	order: -1;
+	position: static !important;
+	transform: none !important;
+	width: 100% !important;
+	height: 180px;
+	max-height: 180px;
+	overflow-y: auto;
+	background: var(--vscode-panel-background, var(--vscode-editorWidget-background, #1e1e1e));
+	border: none !important;
+	border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border, #333333)) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	padding: 2px 0;
+	font-family: var(--monaco-monospace-font, monospace);
+	font-size: 11px;
+	line-height: 18px;
+	color: var(--vscode-descriptionForeground, #999999);
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-msg-panel.ml-cli-hidden {
+	display: block !important;
+	height: 54px;
+	max-height: 54px;
+	overflow-y: auto;
+	white-space: nowrap;
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-history-line {
+	min-height: 18px;
+	line-height: 18px;
+	padding: 0 8px;
+	font-size: 11px;
+	color: var(--vscode-descriptionForeground, #999999);
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-msg-panel.ml-cli-hidden .ml-cli-history-line {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-history-line:last-child {
+	color: var(--vscode-foreground, #cccccc);
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-history-line.ml-cli-msg-error {
+	color: var(--vscode-errorForeground, #f85149);
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-bar {
+	width: 100% !important;
+	min-width: 0 !important;
+	height: 26px !important;
+	border: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	background: var(--vscode-editor-background, #1e1e1e) !important;
+	padding: 0 6px;
+	box-sizing: border-box;
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-prompt {
+	font-family: var(--monaco-monospace-font, monospace);
+	font-size: 11.5px;
+	color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-text {
+	font-family: var(--monaco-monospace-font, monospace);
+	font-size: 11.5px;
+	color: var(--vscode-foreground);
+}
+
+.saengine-cad-editor .cad-instance .ml-cli-cmd-popup {
+	bottom: 100% !important;
+	left: 0 !important;
+}
+
+/* Selection cycling pick list for overlapping members/drafting entities. */
+.saengine-cad-editor .floor-plan-selection-cycle-list {
+	position: absolute;
+	z-index: 15;
+	min-width: 140px;
+	max-width: min(320px, calc(100% - 16px));
+	max-height: min(260px, calc(100% - 16px));
+	overflow-y: auto;
+	padding: 4px 0;
+	background: var(--vscode-menu-background, #252526);
+	color: var(--vscode-menu-foreground, #cccccc);
+	border: 1px solid var(--vscode-menu-border, #454545);
+	border-radius: 3px;
+	box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3));
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.saengine-cad-editor .floor-plan-selection-cycle-item {
+	padding: 4px 10px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.saengine-cad-editor .floor-plan-selection-cycle-item:hover,
+.saengine-cad-editor .floor-plan-selection-cycle-item.selected {
+	background: var(--vscode-menu-selectionBackground, #094771);
+	color: var(--vscode-menu-selectionForeground, #ffffff);
+}
+
+.saengine-cad-editor .floor-plan-selection-cycle-item.selected {
+	font-weight: bold;
+}
+
+/* The empty plan: how to start, over the grid. */
+.saengine-floor-plan .floor-plan-empty {
+	position: absolute;
+	top: 16px;
+	left: 16px;
+	max-width: min(440px, calc(100% - 32px));
+	max-height: calc(100% - 32px);
+	overflow: auto;
+	padding: 8px 14px 10px;
+	color: var(--vscode-foreground);
+	background: var(--vscode-editorWidget-background);
+	border: 1px solid var(--vscode-editorWidget-border, var(--vscode-widget-border));
+	box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent);
+	z-index: 2;
+}
+
+.saengine-floor-plan .floor-plan-empty.hidden {
+	display: none;
+}
+
+.saengine-floor-plan .floor-plan-empty-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.saengine-floor-plan .floor-plan-empty h3 {
+	margin: 4px 0;
+	font-size: 14px;
+}
+
+.saengine-floor-plan .floor-plan-empty ol {
+	margin: 0;
+	padding-left: 20px;
+}
+
+.saengine-floor-plan .floor-plan-empty li {
+	margin: 6px 0;
+}
+
+.saengine-floor-plan .floor-plan-empty li.done > span {
+	color: var(--vscode-descriptionForeground);
+}
+
+/*
+ * The Architecture editor's properties: one line per row, the label left and every input and
+ * select at the same width right of it; a long choice ("Residential: rooms and private
+ * corridors") ends in an ellipsis.
+ */
+.saengine-architecture .sa-props-row.editable {
+	flex-wrap: nowrap;
+}
+
+.saengine-architecture .sa-props-row.editable > .name {
+	flex: 0 1 auto;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.saengine-architecture .sa-props-row.editable > .value {
+	flex: 0 0 58%;
+	min-width: 0;
+}
+
+.saengine-architecture .sa-props-row.editable .floor-plan-prop-control {
+	width: 100%;
+	max-width: none;
+	margin-left: 0;
+}
+
+.saengine-architecture .floor-plan-prop-control .monaco-select-box {
+	width: 100%;
+	text-overflow: ellipsis;
+	padding-right: 22px; /* the ellipsis stops before the arrow */
+}
+
+/* Select boxes end their text in an ellipsis before the arrow, never under it; the story picker
+ * is as wide as its longest name ("Level 10 (+30000) = Level 2"). */
+.saengine-floor-plan .monaco-select-box {
+	text-overflow: ellipsis;
+	padding-right: 22px;
+}
+
+.saengine-floor-plan .floor-plan-select.story {
+	width: auto;
+	min-width: 200px;
+	max-width: 320px;
+}
+
+.saengine-floor-plan .floor-plan-select.story .monaco-select-box {
+	width: max-content;
+	min-width: 200px;
+	max-width: 320px;
+}
+
+/* The properties panel scrolls down only: its tables and fields fit its width. */
+.saengine-floor-plan .sa-frame-panel-content {
+	overflow-x: hidden;
+}
+
+.saengine-floor-plan .sa-props-row.editable .floor-plan-prop-control .monaco-select-box {
+	width: 100%;
+}
+
+/* While the start card shows, the plan is fitted beside it, so it covers none of the grid bubbles. */
+.saengine-floor-plan .saengine-cad-editor.with-start .cad-host {
+	left: min(472px, 45%);
+}
+
+/* Unified Architectural Types Browser overlay */
+.sa-types-browser {
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	background: var(--sa-surface, var(--vscode-editor-background));
+	color: var(--vscode-foreground);
+	font-size: var(--sa-font-m, 13px);
+}
+.sa-types-browser .sa-tb-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--sa-border, var(--vscode-panel-border));
+	background: var(--sa-surface-alt, var(--vscode-sideBar-background));
+}
+.sa-types-browser .sa-tb-title h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.sa-types-browser .sa-tb-sub { font-size: 11px; color: var(--vscode-descriptionForeground); margin-top: 2px; }
+.sa-types-browser .sa-tb-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sa-types-browser .sa-tb-filter { min-width: 170px; }
+.sa-types-browser .sa-tb-actions .monaco-button { width: auto; padding: 3px 10px; }
+.sa-types-browser .sa-tb-message { padding: 4px 14px; font-size: 12px; color: var(--vscode-descriptionForeground); }
+.sa-types-browser .sa-tb-message:empty { display: none; }
+.sa-types-browser .sa-tb-message.error { color: var(--vscode-errorForeground); }
+.sa-types-browser .sa-tb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.1fr); }
+.sa-types-browser .sa-tb-list { overflow-y: auto; border-right: 1px solid var(--sa-border, var(--vscode-panel-border)); }
+.sa-types-browser .sa-tb-row {
+	display: grid;
+	grid-template-columns: 84px 90px minmax(0, 1fr) auto;
+	gap: 8px;
+	align-items: center;
+	padding: 6px 12px;
+	cursor: pointer;
+	border-bottom: 1px solid var(--sa-border, rgba(128, 128, 128, 0.15));
+}
+.sa-types-browser .sa-tb-row:hover { background: var(--vscode-list-hoverBackground); }
+.sa-types-browser .sa-tb-row.selected { background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+.sa-types-browser .sa-tb-cat,
+.sa-types-browser .sa-tb-usage { font-size: 11px; opacity: 0.78; }
+.sa-types-browser .sa-tb-id { font-weight: 600; }
+.sa-types-browser .sa-tb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-types-browser .sa-tb-detail { overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.sa-types-browser .sa-tb-detail h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.sa-types-browser .sa-tb-field { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; align-items: center; }
+.sa-types-browser .sa-tb-label { font-size: 12px; color: var(--vscode-descriptionForeground); }
+.sa-types-browser .sa-tb-usage-info { font-size: 12px; color: var(--vscode-descriptionForeground); margin-top: 6px; }
+.sa-types-browser .sa-tb-btn-row { display: flex; gap: 8px; margin-top: 4px; }
+.sa-types-browser .sa-tb-btn-row .monaco-button { width: auto; padding: 3px 12px; }
+.sa-types-browser .sa-tb-empty { padding: 16px; color: var(--vscode-descriptionForeground); }
